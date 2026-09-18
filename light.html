@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灯带电源功率计算器</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
+body{background:#f5f7fa;padding:24px;max-width:600px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px #00000010}
+h2{color:#222;margin-bottom:20px;text-align:center}
+.item{margin-bottom:16px}
+label{display:block;margin-bottom:6px;font-weight:500;color:#333}
+input,select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:17px;cursor:pointer;margin-top:8px}
+button:hover{background:#1d4ed8}
+.result{margin-top:20px;padding:16px;background:#f0f7ff;border-radius:10px;line-height:1.7}
+.warn{color:#dc2626;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>灯带电源选型计算器</h2>
+<div class="item">
+<label>灯带电压(V)</label>
+<select id="volt">
+<option value="12">12V</option>
+<option value="24" selected>24V</option>
+</select>
+</div>
+<div class="item">
+<label>每米功率(W/m)</label>
+<input id="wpm" type="number" step="0.1" placeholder="例如12" value="12">
+</div>
+<div class="item">
+<label>灯带总长度(m)</label>
+<input id="len" type="number" step="0.1" placeholder="例如5" value="5">
+</div>
+<div class="item">
+<label>安全余量系数</label>
+<select id="rate">
+<option value="1.2">常规室内 1.2倍</option>
+<option value="1.25" selected>推荐 1.25倍</option>
+<option value="1.5">密闭/高温 1.5倍</option>
+</select>
+</div>
+<button onclick="calc()">开始计算</button>
+<div class="result" id="res"></div>
+</div>
+<script>
+function calc(){
+  const v = Number(document.getElementById('volt').value);
+  const wpm = Number(document.getElementById('wpm').value);
+  const len = Number(document.getElementById('len').value);
+  const rate = Number(document.getElementById('rate').value);
+  if(!wpm||!len){
+    document.getElementById('res').innerHTML="<span class='warn'>请填写完整参数</span>";
+    return;
+  }
+  const totalW = wpm * len;
+  const needW = totalW * rate;
+  const totalA = totalW / v;
+  let tip = "";
+  if(v===12 && len>5) tip="<div class='warn'>⚠️12V灯带单端建议不超过5米，长距离请分段供电或两端供电</div>";
+  if(v===24 && len>10) tip="<div class='warn'>⚠️24V灯带单端建议不超过10米，过长会压降，末端变暗</div>";
+  const html = `
+  <strong>计算结果</strong><br>
+  灯带总功率：${totalW.toFixed(2)} W<br>
+  工作总电流：${totalA.toFixed(2)} A<br>
+  建议电源额定功率 ≥ ${needW.toFixed(2)} W<br>
+  <br>✅选型建议：选择 <b>${v}V直流</b>，额定功率大于${needW.toFixed(0)}W的电源<br>
+  ${tip}
+  `;
+  document.getElementById('res').innerHTML = html;
+}
+calc();
+</script>
+</body>
+</html>

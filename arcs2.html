@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S型弧线放样计算器 · 木工实用工具</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+        body { max-width: 1180px; margin: 24px auto; padding: 0 18px; background: #f4f6fa; color: #222; }
+        .card { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 2px 14px rgba(0,0,0,.06); margin-bottom: 18px; }
+        h1 { font-size: 22px; text-align: center; color: #1d3557; margin-bottom: 6px; }
+        h2 { font-size: 16px; color: #1d3557; margin: 18px 0 10px; border-left: 4px solid #1d3557; padding-left: 8px; }
+        .formula { background: #f0f4fa; padding: 10px 14px; border-radius: 6px; font-size: 14px; color: #334; margin-bottom: 14px; line-height: 1.7; }
+        .formula b { color: #c0392b; }
+        .row { display: flex; gap: 14px; flex-wrap: wrap; }
+        .item { flex: 1; min-width: 160px; }
+        label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+        input[type="number"], select { width: 100%; padding: 8px 10px; border: 1px solid #ccd5e2; border-radius: 6px; font-size: 15px; background: #fff; }
+        input[readonly] { background: #f7f9fc; color: #555; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+        .result-cell { background: #eef5ff; border-radius: 6px; padding: 10px 12px; }
+        .result-cell .k { font-size: 12px; color: #446; }
+        .result-cell .v { font-size: 18px; font-weight: bold; color: #0b5394; margin-top: 2px; }
+        .result-cell .u { font-size: 12px; color: #888; margin-left: 3px; }
+        #geoSvg { width: 100%; height: 460px; display: block; border: 1px solid #dde3ec; background: #fff; border-radius: 8px; cursor: grab; overflow: hidden; }
+        #geoSvg:active { cursor: grabbing; }
+        .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: #555; }
+        .controls label { display: inline; margin: 0 4px 0 0; }
+        .controls input[type="number"] { width: 80px; padding: 4px 6px; font-size: 13px; }
+        .controls input[type="checkbox"] { margin-right: 4px; vertical-align: middle; }
+        button { padding: 6px 12px; border: 1px solid #1d3557; background: #1d3557; color: #fff; border-radius: 5px; cursor: pointer; font-size: 13px; }
+        button:hover { background: #26487a; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+        th { background: #f0f4fa; color: #1d3557; font-weight: 600; }
+        td.k-cut { background: #fff7e6; color: #c25e00; font-weight: bold; }
+        td.k-start, td.k-end { background: #e6f7ff; color: #0b5394; font-weight: bold; }
+        .scroll { max-height: 280px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; }
+        ol.steps { padding-left: 22px; line-height: 1.85; font-size: 14px; color: #333; }
+        ol.steps li b { color: #c0392b; }
+        .legend { font-size: 12px; color: #666; margin-top: 6px; line-height: 1.7; }
+        .legend span { display: inline-block; padding: 0 6px; margin-right: 10px; }
+        .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>S 型弧线放样计算器</h1>
+    <div class="formula">
+        已知墙 1 与墙 2 之间的<b>垂直距离 H</b>、弧线起止点之间的<b>水平距离 W</b>，求解与之相切的两段等径圆弧（外切于切点）。<br>
+        半径公式：<b>R = (W² + H²) ÷ (4·H)</b> &nbsp;|&nbsp; 反算 W：W = √(4·R·H − H²) &nbsp;|&nbsp; 单段圆心角：θ = arccos(1 − H÷(2R))
+    </div>
+
+    <h2>① 输入尺寸</h2>
+    <div class="row">
+        <div class="item">
+            <label>水平距离 W（cm）</label>
+            <input id="inputW" type="number" step="0.1" min="0.1" value="80">
+        </div>
+        <div class="item">
+            <label>垂直距离 H（cm）</label>
+            <input id="inputH" type="number" step="0.1" min="0.1" value="60">
+        </div>
+        <div class="item">
+            <label>圆弧半径 R（cm，联动）</label>
+            <input id="inputR" type="number" step="0.1" min="0.1">
+        </div>
+        <div class="item">
+            <label>放样等分数 N（每段圆心角）</label>
+            <input id="inputN" type="number" step="1" min="2" max="100" value="10">
+        </div>
+    </div>
+
+    <h2>② 计算结果</h2>
+    <div class="result-grid" id="resultGrid">
+        <div class="result-cell"><div class="k">W 水平距离</div><div class="v"><span id="rW">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">H 垂直距离</div><div class="v"><span id="rH">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">R 圆弧半径</div><div class="v"><span id="rR">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">单段圆心角 θ</div><div class="v"><span id="rTheta">—</span><span class="u">°</span></div></div>
+        <div class="result-cell"><div class="k">单段弧长</div><div class="v"><span id="rArc">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">S 型总弧长</div><div class="v"><span id="rArcAll">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">弦长（起→切 / 切→终）</div><div class="v"><span id="rChord">—</span><span class="u">cm</span></div></div>
+        <div class="result-cell"><div class="k">切点相对起点的偏移</div><div class="v"><span id="rCut">—</span></div></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>③ 几何图示</h2>
+    <div class="controls">
+        <label><input type="checkbox" id="optGrid" checked> 显示网格</label>
+        <label><input type="checkbox" id="optPoints" checked> 显示放样分点</label>
+        <label><input type="checkbox" id="optCross" checked> 显示圆心十字</label>
+        <label><input type="checkbox" id="optArcLine"> 显示圆心角弧线</label>
+        <label>半径描粗 <input type="range" id="optLineW" min="2" max="8" step="1" value="3"></label>
+        <button id="btnFit">↺ 复位视图</button>
+        <button id="btnExport">📋 复制放样表</button>
+    </div>
+    <svg id="geoSvg"><g id="world"></g></svg>
+    <div class="legend">
+        <span><i class="sw" style="background:#000"></i>S 型弧线（实线）</span>
+        <span><i class="sw" style="background:#c0392b"></i>墙 1 / 墙 2（红）</span>
+        <span><i class="sw" style="background:#d62222;background-image:linear-gradient(90deg,#d62222 50%,transparent 50%);background-size:8px 100%"></i>辅助虚线</span>
+        <span><i class="sw" style="background:#f25858;background-image:linear-gradient(90deg,#f25858 50%,transparent 50%);background-size:10px 100%"></i>辅助圆</span>
+        <span><i class="sw" style="background:#2e8b57"></i>切点 · 圆心角弧线</span>
+        <span><i class="sw" style="background:#0066cc"></i>放样分点（1:N+1 段）</span>
+    </div>
+</div>
+
+<div class="card">
+    <h2>④ 放样坐标表（以弧线起点为原点，X 向右、Y 向上）</h2>
+    <div class="scroll">
+        <table id="layoutTable">
+            <thead>
+                <tr>
+                    <th>点号</th>
+                    <th>位置</th>
+                    <th>X 偏移 (cm)</th>
+                    <th>Y 偏移 (cm)</th>
+                    <th>累计弧长 (cm)</th>
+                    <th>本段弦长 (cm)</th>
+                    <th>本段弦高 (cm)</th>
+                </tr>
+            </thead>
+            <tbody id="layoutBody"></tbody>
+        </table>
+    </div>
+    <div class="legend">
+        <div style="margin-bottom:4px"><b>几何自检：</b><span id="chkCut">—</span></div>
+        提示：表中"切点"为左右两弧的连接点；X 为水平偏移（向右 +），Y 为垂直偏移（向上 +）；弦高 = R − R·cos(θ/2N)，即每段弦中点偏离直线的距离。
+    </div>
+</div>
+
+<div class="card">
+    <h2>⑤ 木工放样步骤（地面 1:1 大样法）</h2>
+    <ol class="steps">
+        <li>在平整地面（或大芯板）上弹出<b>基准水平线</b>作为墙 2，把<b>起点</b>钉在水平线左端。</li>
+        <li>沿水平线向右量 <b>W = <span id="sW">—</span> cm</b>，钉<b>终点</b>；垂直向上量 <b>H = <span id="sH">—</span> cm</b>，钉<b>墙 1 终点</b>。</li>
+        <li>在水平线（墙 2）起点正上方量 <b>R = <span id="sR">—</span> cm</b>，钉<b>圆心 O₁</b>；在墙 1 终点正下方量 <b>R</b>，钉<b>圆心 O₂</b>。</li>
+        <li>用钢钉 + 细绳（绳长 = R）分别以 O₁、O₂ 为圆心画弧，两弧必<b>外切于一点</b>，此点即<b>切点 T</b>（位于起终点的对角线中点附近）。</li>
+        <li>按下方放样表把每个分点的<b>(X, Y) 偏移量</b>从起点量出，钉一组钉子作"导线点"。</li>
+        <li>用柔性木条（曲线板/15 mm 澳松板条）压在导线钉上顺势弯出弧线，描线即得 S 型弧线。</li>
+        <li>复核：起→切、切→终的<b>弦长 = <span id="sChord">—</span> cm</b>，<b>总弧长 = <span id="sArcAll">—</span> cm</b>，确认无误后即可下料。</li>
+        <li>若弧线用于包覆石膏板/弧形墙板，建议<b>再放 2~3 倍缩尺样图</b>核对曲面曲率，再等比放大到 1:1。</li>
+    </ol>
+</div>
+
+<script>
+    /* ========== DOM ========== */
+    const inputW = document.getElementById('inputW');
+    const inputH = document.getElementById('inputH');
+    const inputR = document.getElementById('inputR');
+    const inputN = document.getElementById('inputN');
+    const optGrid = document.getElementById('optGrid');
+    const optPoints = document.getElementById('optPoints');
+    const optCross = document.getElementById('optCross');
+    const optArcLine = document.getElementById('optArcLine');
+    const optLineW = document.getElementById('optLineW');
+    const btnFit = document.getElementById('btnFit');
+    const btnExport = document.getElementById('btnExport');
+    const resultGrid = document.getElementById('resultGrid');
+    const layoutBody = document.getElementById('layoutBody');
+    const svgEl = document.getElementById('geoSvg');
+    const world = document.getElementById('world');
+
+    const BASE_W = 900, BASE_H = 460;
+    let currentScale = 1, translateX = 0, translateY = 0;
+    let isDragging = false, lastMouseX = 0, lastMouseY = 0;
+    let lastEdited = 'W';
+
+    /* ========== 公式 ========== */
+    function calcR(W, H) { return (W * W + H * H) / (4 * H); }
+    function calcW(R, H) { const v = 4 * R * H - H * H; return v > 0 ? Math.sqrt(v) : 0; }
+    function calcTheta(H, R) { return Math.acos(Math.min(1, Math.max(-1, 1 - H / (2 * R)))); } // 弧度
+    function fmt(n, d = 2) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+
+    /* ========== 放样点：统一在地面坐标系计算 ==========
+       地面坐标：原点 = 弧线起点，X 向右为正，Y 向上为正
+         O₁ = (0, R)        起点正上方 R 处
+         O₂ = (W, H − R)    终点正下方 R 处
+         切点 T = (W/2, H/2)
+         终点   = (W, H)
+       左弧（绕 O₁，逆时针扫过 k·dT）：
+         gx = R·sin(a),  gy = R·(1 − cos(a))
+       右弧（绕 O₂，顺时针扫过 k·dT）：
+         切点相对 O₂ = (−W/2, R−H/2)，终点相对 O₂ = (0, R)
+         dx = −W/2·cos a + (R−H/2)·sin a
+         dy =  (R−H/2)·cos a + W/2·sin a
+         gx = W + dx,  gy = (H − R) + dy
+       两端返回的 k=0 都是切点/起点，k=N 都是切点/终点。
+    ==================================================== */
+    function calcPoints(s) {
+        const dT = s.theta / s.N;
+        const L = [], Rt = [];
+        for (let k = 0; k <= s.N; k++) {
+            const a = k * dT;
+            L.push({ gx: s.R * Math.sin(a), gy: s.R * (1 - Math.cos(a)), arc: s.R * a });
+            const cosA = Math.cos(a), sinA = Math.sin(a);
+            const dx = -s.W / 2 * cosA + (s.R - s.H / 2) * sinA;
+            const dy =  (s.R - s.H / 2) * cosA + s.W / 2 * sinA;
+            Rt.push({ gx: s.W + dx, gy: (s.H - s.R) + dy, arc: s.arc + s.R * a });
+        }
+        return { L, R: Rt };
+    }
+
+    /* ========== 视图变换 ========== */
+    function updateTransform() {
+        world.setAttribute('transform', `translate(${translateX}, ${translateY}) scale(${currentScale})`);
+    }
+    function fitToView() {
+        const r = svgEl.getBoundingClientRect();
+        const s = Math.min(r.width / BASE_W, r.height / BASE_H) * 0.9;
+        currentScale = s;
+        translateX = (r.width - BASE_W * s) / 2;
+        translateY = (r.height - BASE_H * s) / 2;
+        updateTransform();
+    }
+
+    /* ========== 状态对象 ========== */
+    function getState() {
+        let W = Number(inputW.value), H = Number(inputH.value), R = Number(inputR.value);
+        if (lastEdited === 'W' || lastEdited === 'H') R = calcR(W, H);
+        else if (lastEdited === 'R') W = calcW(R, H);
+        R = calcR(W, H);
+        const theta = calcTheta(H, R);
+        const N = Math.max(2, Math.min(100, Math.round(Number(inputN.value) || 10)));
+        return { W, H, R, theta, N,
+            arc: R * theta,
+            arcAll: 2 * R * theta,
+            chord: Math.sqrt(R * H),
+            sinT: Math.sin(theta), cosT: Math.cos(theta) };
+    }
+
+    /* ========== 渲染 ========== */
+    function render() {
+        const s = getState();
+
+        // 同步输入框
+        inputW.value = s.W.toFixed(2);
+        inputH.value = s.H.toFixed(2);
+        inputR.value = s.R.toFixed(2);
+
+        // 结果面板
+        document.getElementById('rW').textContent = fmt(s.W);
+        document.getElementById('rH').textContent = fmt(s.H);
+        document.getElementById('rR').textContent = fmt(s.R);
+        document.getElementById('rTheta').textContent = fmt(s.theta * 180 / Math.PI, 2);
+        document.getElementById('rArc').textContent = fmt(s.arc);
+        document.getElementById('rArcAll').textContent = fmt(s.arcAll);
+        document.getElementById('rChord').textContent = fmt(s.chord);
+        document.getElementById('rCut').textContent = `${fmt(s.W/2)} , ${fmt(s.H/2)}`;
+
+        document.getElementById('sW').textContent = fmt(s.W);
+        document.getElementById('sH').textContent = fmt(s.H);
+        document.getElementById('sR').textContent = fmt(s.R);
+        document.getElementById('sChord').textContent = fmt(s.chord);
+        document.getElementById('sArcAll').textContent = fmt(s.arcAll);
+
+        // 几何边界
+        const geoWidth = s.W + 2 * s.R;
+        const geoHeight = 4 * s.R - s.H;
+        const pad = 70;
+        const drawW = BASE_W - pad * 2, drawH = BASE_H - pad * 2;
+        const scale = Math.min(drawW / geoWidth, drawH / geoHeight);
+        const actualW = geoWidth * scale, actualH = geoHeight * scale;
+        const offX = pad + (drawW - actualW) / 2;
+        const offY = pad + (drawH - actualH) / 2;
+
+        // 关键坐标（屏幕坐标，Y 向下）
+        const wall1Y = offY + (2 * s.R - s.H) * scale;
+        const wall2Y = offY + 2 * s.R * scale;
+        const Ax = offX + s.R * scale;
+        const Bx = Ax + s.W * scale;
+        const O1x = Ax, O1y = wall2Y - s.R * scale;
+        const O2x = Bx, O2y = wall1Y + s.R * scale;
+        const Tx = (Ax + Bx) / 2, Ty = (wall1Y + wall2Y) / 2;
+
+        const rScaled = s.R * scale;
+        const dT = s.theta / s.N;          // 每段圆心角
+
+        // 放样点统一用地面坐标计算，再一次性转屏幕坐标（地面 Y 向上 ↔ 屏幕 Y 向下，此处取反）
+        const ground = calcPoints(s);
+        const toScreen = (gx, gy) => [Ax + gx * scale, wall2Y - gy * scale];
+        const leftPts  = ground.L.map(p => toScreen(p.gx, p.gy));
+        const rightPts = ground.R.map(p => toScreen(p.gx, p.gy));
+
+        // 自检：切点到 O₁、O₂ 的距离都应等于 R
+        const gT = { x: s.W / 2, y: s.H / 2 };
+        const d1 = Math.hypot(gT.x - 0, gT.y - s.R);
+        const d2 = Math.hypot(gT.x - s.W, gT.y - (s.H - s.R));
+        const chkOk = Math.abs(d1 - s.R) < 1e-6 && Math.abs(d2 - s.R) < 1e-6;
+        document.getElementById('chkCut').innerHTML = chkOk
+            ? `<span style="color:#2e8b57">✓ 通过</span>（|O₁T| = ${d1.toFixed(3)}，|O₂T| = ${d2.toFixed(3)}，均 = R = ${s.R.toFixed(3)}）`
+            : `<span style="color:#c0392b">✗ 异常</span>（|O₁T| = ${d1.toFixed(3)}，|O₂T| = ${d2.toFixed(3)}，R = ${s.R.toFixed(3)}）`;
+
+        let svg = '';
+        const lineW = Number(optLineW.value) || 3;
+
+        // 0. 网格
+        if (optGrid.checked) {
+            const grid = 10 * scale; // 10 cm 一格
+            if (grid > 4) {
+                let g = '';
+                const x0 = offX, x1 = offX + actualW;
+                const y0 = offY, y1 = offY + actualH;
+                for (let x = x0; x <= x1 + 0.5; x += grid) {
+                    g += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#eef0f4" stroke-width="1"/>`;
+                }
+                for (let y = y0; y <= y1 + 0.5; y += grid) {
+                    g += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#eef0f4" stroke-width="1"/>`;
+                }
+                // 主网格（每 50cm）
+                const big = 50 * scale;
+                for (let x = x0; x <= x1 + 0.5; x += big) {
+                    g += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#dde3ec" stroke-width="1"/>`;
+                }
+                for (let y = y0; y <= y1 + 0.5; y += big) {
+                    g += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#dde3ec" stroke-width="1"/>`;
+                }
+                svg += g;
+            }
+        }
+
+        // 1. 墙线
+        const lineLeft = offX - 40, lineRight = offX + actualW + 40;
+        svg += `<line x1="${lineLeft}" y1="${wall2Y}" x2="${lineRight}" y2="${wall2Y}" stroke="#c0392b" stroke-width="2.5"/>`;
+        svg += `<text x="${lineLeft - 6}" y="${wall2Y + 6}" font-size="20" fill="#c0392b" text-anchor="end" font-weight="bold">墙 2</text>`;
+        svg += `<line x1="${lineLeft}" y1="${wall1Y}" x2="${lineRight}" y2="${wall1Y}" stroke="#c0392b" stroke-width="2.5"/>`;
+        svg += `<text x="${lineRight + 6}" y="${wall1Y + 6}" font-size="20" fill="#c0392b" font-weight="bold">墙 1</text>`;
+
+        // 2. 辅助虚线：起点竖线、终点竖线、中线
+        svg += `<line x1="${Ax}" y1="${wall2Y - 10}" x2="${Ax}" y2="${wall2Y + 10}" stroke="#c0392b" stroke-width="3"/>`;
+        svg += `<line x1="${Bx}" y1="${wall1Y - 10}" x2="${Bx}" y2="${wall1Y + 10}" stroke="#c0392b" stroke-width="3"/>`;
+        const midY = (wall1Y + wall2Y) / 2;
+        svg += `<line x1="${lineLeft}" y1="${midY}" x2="${lineRight}" y2="${midY}" stroke="#d62222" stroke-width="1" stroke-dasharray="5,5" opacity="0.5"/>`;
+        const midX = (Ax + Bx) / 2;
+        svg += `<line x1="${midX}" y1="${offY - 10}" x2="${midX}" y2="${offY + actualH + 10}" stroke="#d62222" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>`;
+
+        // 3. 辅助圆
+        svg += `<circle cx="${O1x}" cy="${O1y}" r="${rScaled}" fill="none" stroke="#f25858" stroke-width="1.2" stroke-dasharray="8,5" opacity="0.7"/>`;
+        svg += `<circle cx="${O2x}" cy="${O2y}" r="${rScaled}" fill="none" stroke="#f25858" stroke-width="1.2" stroke-dasharray="8,5" opacity="0.7"/>`;
+
+        // 4. 圆心角弧线（绿色小弧，标 θ）
+        if (optArcLine.checked) {
+            const arcR = 22;
+            const arcStart = -Math.PI / 2; // 从 O1 正上方开始
+            // 左弧角弧：从起点方向（向下 π/2）扫到切点方向（β_切）
+            // 切点相对 O1 = (W/2, R - H/2)，方位角 = atan2(R-H/2, W/2)
+            const betaCutL = Math.atan2(s.R - s.H/2, s.W/2);
+            const arcEndL = betaCutL; // 切点方位角（屏幕坐标，β 顺时针为正，SVG 中 atan2(y,x) 给的也是这个方向）
+            const sx = O1x + arcR * Math.cos(arcStart);
+            const sy = O1y + arcR * Math.sin(arcStart);
+            const ex = O1x + arcR * Math.cos(arcEndL);
+            const ey = O1y + arcR * Math.sin(arcEndL);
+            const sweep = arcEndL < arcStart ? 0 : 1;
+            svg += `<path d="M ${sx} ${sy} A ${arcR} ${arcR} 0 0 ${sweep} ${ex} ${ey}" fill="none" stroke="#2e8b57" stroke-width="1.5"/>`;
+            svg += `<text x="${O1x + arcR * Math.cos((arcStart + arcEndL)/2) + 6}" y="${O1y + arcR * Math.sin((arcStart + arcEndL)/2) + 4}" font-size="12" fill="#2e8b57">θ=${(s.theta*180/Math.PI).toFixed(1)}°</text>`;
+
+            // 右弧角弧：从切点方位（相对 O2）扫到终点方位（向上）
+            const arcStartR = Math.atan2(s.H/2 - s.R, -s.W/2); // 切点方位
+            const arcEndR = -Math.PI / 2; // 终点在 O2 正上方
+            const sx2 = O2x + arcR * Math.cos(arcStartR);
+            const sy2 = O2y + arcR * Math.sin(arcStartR);
+            const ex2 = O2x + arcR * Math.cos(arcEndR);
+            const ey2 = O2y + arcR * Math.sin(arcEndR);
+            const sweep2 = arcEndR < arcStartR ? 0 : 1;
+            svg += `<path d="M ${sx2} ${sy2} A ${arcR} ${arcR} 0 0 ${sweep2} ${ex2} ${ey2}" fill="none" stroke="#2e8b57" stroke-width="1.5"/>`;
+        }
+
+        // 5. 圆心十字 + 标签
+        if (optCross.checked) {
+            const cs = 7;
+            svg += `<line x1="${O1x-cs}" y1="${O1y}" x2="${O1x+cs}" y2="${O1y}" stroke="#000" stroke-width="1.4"/>`;
+            svg += `<line x1="${O1x}" y1="${O1y-cs}" x2="${O1x}" y2="${O1y+cs}" stroke="#000" stroke-width="1.4"/>`;
+            svg += `<circle cx="${O1x}" cy="${O1y}" r="2" fill="#000"/>`;
+            svg += `<text x="${O1x + 8}" y="${O1y - 6}" font-size="16" font-weight="bold" fill="#000">O₁</text>`;
+
+            svg += `<line x1="${O2x-cs}" y1="${O2y}" x2="${O2x+cs}" y2="${O2y}" stroke="#000" stroke-width="1.4"/>`;
+            svg += `<line x1="${O2x}" y1="${O2y-cs}" x2="${O2x}" y2="${O2y+cs}" stroke="#000" stroke-width="1.4"/>`;
+            svg += `<circle cx="${O2x}" cy="${O2y}" r="2" fill="#000"/>`;
+            svg += `<text x="${O2x - 22}" y="${O2y - 8}" font-size="16" font-weight="bold" fill="#000">O₂</text>`;
+        }
+
+        // 6. 半径标注
+        const dimOff = 20, tk = 4;
+        svg += `<line x1="${Ax - dimOff}" y1="${O1y}" x2="${Ax - dimOff}" y2="${wall2Y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<line x1="${Ax - dimOff - tk}" y1="${O1y}" x2="${Ax - dimOff + tk}" y2="${O1y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<line x1="${Ax - dimOff - tk}" y1="${wall2Y}" x2="${Ax - dimOff + tk}" y2="${wall2Y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<text x="${Ax - dimOff - 6}" y="${(O1y + wall2Y)/2 + 4}" font-size="13" fill="#444" text-anchor="end">R=${s.R.toFixed(1)}</text>`;
+
+        svg += `<line x1="${Bx + dimOff}" y1="${O2y}" x2="${Bx + dimOff}" y2="${wall1Y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<line x1="${Bx + dimOff - tk}" y1="${O2y}" x2="${Bx + dimOff + tk}" y2="${O2y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<line x1="${Bx + dimOff - tk}" y1="${wall1Y}" x2="${Bx + dimOff + tk}" y2="${wall1Y}" stroke="#444" stroke-width="1"/>`;
+        svg += `<text x="${Bx + dimOff + 6}" y="${(O2y + wall1Y)/2 + 4}" font-size="13" fill="#444">R=${s.R.toFixed(1)}</text>`;
+
+        // 7. W 水平标注
+        svg += `<line x1="${Ax}" y1="${wall2Y + 30}" x2="${Bx}" y2="${wall2Y + 30}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<line x1="${Ax}" y1="${wall2Y + 26}" x2="${Ax}" y2="${wall2Y + 34}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<line x1="${Bx}" y1="${wall2Y + 26}" x2="${Bx}" y2="${wall2Y + 34}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<text x="${(Ax + Bx)/2}" y="${wall2Y + 46}" font-size="14" fill="#0b5394" font-weight="bold" text-anchor="middle">W=${s.W.toFixed(1)}</text>`;
+
+        // H 垂直标注
+        svg += `<line x1="${Ax - 30}" y1="${wall1Y}" x2="${Ax - 30}" y2="${wall2Y}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<line x1="${Ax - 34}" y1="${wall1Y}" x2="${Ax - 26}" y2="${wall1Y}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<line x1="${Ax - 34}" y1="${wall2Y}" x2="${Ax - 26}" y2="${wall2Y}" stroke="#0b5394" stroke-width="1.2"/>`;
+        svg += `<text x="${Ax - 38}" y="${(wall1Y + wall2Y)/2 + 4}" font-size="14" fill="#0b5394" font-weight="bold" text-anchor="end">H=${s.H.toFixed(1)}</text>`;
+
+        // 8. 切点高亮
+        svg += `<circle cx="${Tx}" cy="${Ty}" r="6" fill="#2e8b57"/>`;
+        svg += `<text x="${Tx + 10}" y="${Ty + 4}" font-size="14" font-weight="bold" fill="#2e8b57">切点 T</text>`;
+
+        // 9. 起终点标签
+        svg += `<circle cx="${Ax}" cy="${wall2Y}" r="5" fill="#0066cc"/>`;
+        svg += `<text x="${Ax - 8}" y="${wall2Y + 22}" font-size="13" font-weight="bold" fill="#0066cc" text-anchor="end">起点</text>`;
+        svg += `<circle cx="${Bx}" cy="${wall1Y}" r="5" fill="#0066cc"/>`;
+        svg += `<text x="${Bx + 10}" y="${wall1Y - 8}" font-size="13" font-weight="bold" fill="#0066cc">终点</text>`;
+
+        // 10. S 型主曲线
+        let path = `M ${Ax} ${wall2Y} A ${rScaled} ${rScaled} 0 0 0 ${Tx} ${Ty} A ${rScaled} ${rScaled} 0 0 1 ${Bx} ${wall1Y}`;
+        svg += `<path d="${path}" fill="none" stroke="#000" stroke-width="${lineW}" stroke-linecap="round"/>`;
+
+        // 11. 放样分点
+        if (optPoints.checked) {
+            // 左弧
+            for (let k = 0; k <= s.N; k++) {
+                const [px, py] = leftPts[k];
+                const isEnd = (k === s.N);
+                const fill = isEnd ? '#2e8b57' : '#0066cc';
+                const r = isEnd ? 5 : 3.5;
+                svg += `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1"/>`;
+                if (!isEnd) svg += `<text x="${px + 5}" y="${py - 4}" font-size="10" fill="#0066cc">L${k}</text>`;
+            }
+            // 右弧
+            for (let k = 0; k <= s.N; k++) {
+                const [px, py] = rightPts[k];
+                const isStart = (k === 0);
+                const fill = isStart ? '#2e8b57' : '#0066cc';
+                const r = isStart ? 5 : 3.5;
+                svg += `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1"/>`;
+                if (!isStart) svg += `<text x="${px + 5}" y="${py - 4}" font-size="10" fill="#0066cc">R${k}</text>`;
+            }
+        }
+
+        world.innerHTML = svg;
+
+        // 12. 放样坐标表（与图形共用同一份地面坐标）
+        buildTable(s);
+    }
+
+    // 表格与图形共用 calcPoints() 的地面坐标，保证两者永远一致
+    function buildTable(s) {
+        const g = calcPoints(s);
+        const segChord = 2 * s.R * Math.sin(s.theta / s.N / 2);
+        const segSag = s.R * (1 - Math.cos(s.theta / s.N / 2));
+        const rows = [];
+
+        g.L.forEach((p, k) => {
+            const tag = k === 0 ? 'k-start' : (k === s.N ? 'k-cut' : '');
+            rows.push({ idx: `L${k}`, tag, gx: p.gx, gy: p.gy, arcLen: p.arc, segChord, segSag });
+        });
+        g.R.forEach((p, k) => {
+            if (k === 0) return; // k=0 即切点，左弧已列出，避免重复
+            const tag = k === s.N ? 'k-end' : '';
+            rows.push({ idx: `R${k}`, tag, gx: p.gx, gy: p.gy, arcLen: p.arc, segChord, segSag });
+        });
+
+        layoutBody.innerHTML = rows.map(r => `
+            <tr>
+                <td>${r.idx}</td>
+                <td class="${r.tag}">${r.tag === 'k-start' ? '起点' : r.tag === 'k-cut' ? '切点 T' : r.tag === 'k-end' ? '终点' : '分点'}</td>
+                <td>${r.gx.toFixed(2)}</td>
+                <td>${r.gy.toFixed(2)}</td>
+                <td>${r.arcLen.toFixed(2)}</td>
+                <td>${r.segChord === null ? '—' : r.segChord.toFixed(2)}</td>
+                <td>${r.segSag === null ? '—' : r.segSag.toFixed(2)}</td>
+            </tr>
+        `).join('');
+    }
+
+    /* ========== 事件 ========== */
+    function bindInput(el, key) {
+        el.addEventListener('input', () => { lastEdited = key; render(); });
+    }
+    bindInput(inputW, 'W');
+    bindInput(inputH, 'H');
+    bindInput(inputR, 'R');
+    bindInput(inputN, 'N');
+
+    [optGrid, optPoints, optCross, optArcLine, optLineW].forEach(el => el.addEventListener('change', render));
+
+    btnFit.addEventListener('click', fitToView);
+
+    btnExport.addEventListener('click', () => {
+        const rows = Array.from(layoutBody.querySelectorAll('tr')).map(tr =>
+            Array.from(tr.querySelectorAll('td,th')).map(td => td.textContent.trim()).join('\t')
+        );
+        const head = '点号\t位置\tX偏移(cm)\tY偏移(cm)\t累计弧长(cm)\t本段弦长(cm)\t本段弦高(cm)';
+        const text = [head, ...rows].join('\n');
+        navigator.clipboard.writeText(text).then(() => {
+            btnExport.textContent = '✓ 已复制';
+            setTimeout(() => btnExport.textContent = '📋 复制放样表', 1500);
+        }).catch(() => {
+            prompt('复制失败，请手动复制：', text);
+        });
+    });
+
+    // 鼠标拖拽
+    svgEl.addEventListener('mousedown', e => {
+        isDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY;
+    });
+    window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        translateX += e.clientX - lastMouseX;
+        translateY += e.clientY - lastMouseY;
+        lastMouseX = e.clientX; lastMouseY = e.clientY;
+        updateTransform();
+    });
+    window.addEventListener('mouseup', () => isDragging = false);
+    svgEl.addEventListener('mouseleave', () => isDragging = false);
+
+    // 滚轮缩放
+    svgEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = svgEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const factor = e.deltaY > 0 ? 0.9 : 1.1;
+        const ns = Math.max(0.3, Math.min(8, currentScale * factor));
+        const wx = (mx - translateX) / currentScale;
+        const wy = (my - translateY) / currentScale;
+        translateX = mx - wx * ns; translateY = my - wy * ns; currentScale = ns;
+        updateTransform();
+    }, { passive: false });
+
+    svgEl.addEventListener('dblclick', fitToView);
+    window.addEventListener('resize', fitToView);
+
+    // 初始化 R 默认值
+    lastEdited = 'W';
+    inputR.value = calcR(Number(inputW.value), Number(inputH.value)).toFixed(2);
+    render();
+    fitToView();
+</script>
+</body>
+</html>
