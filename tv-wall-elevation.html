@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>电视墙立面尺寸示例 · 85 寸 / 墙 2450×2400</title>
+<title>电视墙立面安装尺寸计算器 · 自由输入</title>
 <style>
   :root{
     --bg:#F7F7F5; --card:#FFFFFF; --line:#E4E2DC; --txt:#2C2C2A; --txt2:#5F5E5A;
-    --acc:#185FA5; --acc2:#0F6E56; --warn:#854F0B;
+    --acc:#185FA5; --acc2:#0F6E56; --warn:#854F0B; --bad:#A32D2D;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--txt);
@@ -18,14 +18,22 @@
   h2{font-size:14px;font-weight:500;margin:0 0 14px}
   .sub{color:var(--txt2);font-size:13px;margin:0 0 22px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
-  .grid{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+  .grid{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:start}
   @media (max-width:900px){.grid{grid-template-columns:1fr}}
-  .ctrl{margin-bottom:16px}
-  .ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--txt2);margin-bottom:6px}
-  .ctrl label b{color:var(--txt);font-weight:500}
-  .ctrl input[type=range]{width:100%;accent-color:var(--acc)}
-  .ctrl select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt);font-size:13px}
-  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);margin-top:4px}
+  .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .chead h2{margin:0}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;color:var(--txt2);cursor:pointer}
+  .btn:hover{border-color:#C9C7BE;color:var(--txt)}
+  .ctrl{margin-bottom:12px}
+  .ctrl label{display:block;font-size:12px;color:var(--txt2);margin-bottom:5px}
+  .inp{display:flex;align-items:center;gap:8px}
+  .inp input[type=number]{flex:1;min-width:0;width:100%;padding:7px 9px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
+  .inp input[type=number]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(24,95,165,.12)}
+  .inp input[type=number].bad{border-color:var(--bad);background:#FCEBEB}
+  .inp span{font-size:12px;color:var(--txt2);width:22px;flex:none}
+  .inp select{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt);font-size:14px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);margin-top:10px}
   svg{width:100%;height:auto;display:block}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
@@ -33,58 +41,74 @@
   td{font-variant-numeric:tabular-nums}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
   @media (max-width:700px){.cols{grid-template-columns:1fr}}
-  ul{margin:0;padding-left:18px;color:var(--txt2);font-size:13px}
-  li{margin-bottom:6px}
+  ul{margin:0;padding-left:0;list-style:none;color:var(--txt2);font-size:13px}
+  li{margin-bottom:8px;line-height:1.65}
   .tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#EEF4FB;color:var(--acc);font-size:12px;margin-right:6px}
   .tag.warn{background:#FAEEDA;color:var(--warn)}
+  .tag.bad{background:#FCEBEB;color:var(--bad)}
+  .warnbox{border:1px solid #F09595;background:#FCEBEB;color:#791F1F;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  .warnbox b{font-weight:500}
+  .hide{display:none !important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>电视墙立面安装尺寸示例</h1>
-  <p class="sub">85 寸电视水平居中壁挂，画面下沿离地 430，电视柜 2300×400 落地居中。拖动参数即可实时重绘立面并刷新尺寸表。</p>
+  <h1>电视墙立面安装尺寸计算器</h1>
+  <p class="sub">所有尺寸均可自由输入（不设上下限），立面图与尺寸表实时重算。默认值为示例：墙 2450×2400、柜 2300×400、85 寸、画面下沿离地 430。</p>
 
   <div class="card">
     <div class="grid">
       <div>
-        <h2>输入参数</h2>
-        <div class="ctrl">
-          <label>墙体宽度 <b><span id="v-wallW"></span> mm</b></label>
-          <input type="range" id="wallW" min="2200" max="3200" step="10" value="2450">
+        <div class="chead">
+          <h2>输入参数</h2>
+          <button class="btn" id="reset" type="button">恢复示例值</button>
         </div>
         <div class="ctrl">
-          <label>墙体高度（净高） <b><span id="v-wallH"></span> mm</b></label>
-          <input type="range" id="wallH" min="2200" max="2900" step="10" value="2400">
+          <label for="wallW">墙体宽度</label>
+          <div class="inp"><input type="number" id="wallW" value="2450" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <div class="ctrl">
-          <label>电视柜宽度 <b><span id="v-cabW"></span> mm</b></label>
-          <input type="range" id="cabW" min="1200" max="2450" step="10" value="2300">
+          <label for="wallH">墙体高度（净高）</label>
+          <div class="inp"><input type="number" id="wallH" value="2400" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <div class="ctrl">
-          <label>电视柜高度 <b><span id="v-cabH"></span> mm</b></label>
-          <input type="range" id="cabH" min="200" max="520" step="10" value="400">
+          <label for="cabW">电视柜宽度</label>
+          <div class="inp"><input type="number" id="cabW" value="2300" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <div class="ctrl">
-          <label>画面下沿离地 <b><span id="v-pb"></span> mm</b></label>
-          <input type="range" id="pb" min="250" max="750" step="5" value="430">
+          <label for="cabH">电视柜高度</label>
+          <div class="inp"><input type="number" id="cabH" value="400" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <div class="ctrl">
-          <label>电视尺寸</label>
-          <select id="diag">
-            <option value="65">65 寸</option>
-            <option value="75">75 寸</option>
-            <option value="85" selected>85 寸</option>
-            <option value="98">98 寸</option>
-          </select>
+          <label for="pb">画面下沿离地</label>
+          <div class="inp"><input type="number" id="pb" value="430" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <div class="ctrl">
-          <label>参考视线高度 <b><span id="v-eye"></span> mm</b></label>
-          <input type="range" id="eye" min="900" max="1700" step="10" value="1150">
+          <label for="diag">电视尺寸</label>
+          <div class="inp">
+            <select id="diag">
+              <option value="55">55 寸</option>
+              <option value="65">65 寸</option>
+              <option value="75">75 寸</option>
+              <option value="85" selected>85 寸</option>
+              <option value="98">98 寸</option>
+              <option value="custom">自定义对角尺寸</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctrl hide" id="diagWrap">
+          <label for="diagCustom">自定义对角尺寸</label>
+          <div class="inp"><input type="number" id="diagCustom" value="85" step="0.5" inputmode="decimal"><span>寸</span></div>
+        </div>
+        <div class="ctrl">
+          <label for="eye">参考视线高度</label>
+          <div class="inp"><input type="number" id="eye" value="1150" step="1" inputmode="decimal"><span>mm</span></div>
         </div>
         <label class="chk"><input type="checkbox" id="showEye" checked> 显示视线参考线（坐姿 1150 / 站立 1550）</label>
       </div>
       <div>
-        <svg id="svg" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="warn" class="warnbox hide"></div>
+        <svg id="svg" viewBox="0 0 720 620" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
     </div>
   </div>
@@ -99,26 +123,22 @@
 
   <div class="card">
     <h2>安装提示</h2>
-    <ul>
-      <li><span class="tag">关键</span>画面下沿 430 与柜体顶面 400 之间仅剩 <b>30mm</b> 净缝，电视必须壁挂；柜面不要摆机顶盒、音响等占位物，否则会顶到屏幕下沿。</li>
-      <li><span class="tag">机位</span>电视水平居中于墙轴，左右各留 <b>276mm</b>（含机身外框），可在两侧做暗藏灯带或收口条。</li>
-      <li><span class="tag">视线</span>画面中心离地 <b>959mm</b>，比坐姿视线低约 190mm，适合沙发坐姿观看；站立/远距离观看时观感偏下，可把画面下沿上调到 500–600mm。</li>
-      <li><span class="tag">距离</span>85 寸（对角 2159mm）4K 建议观看距离约 <b>2.6–3.2m</b>，不足 2.5m 需考虑 4K 高码率与摩尔纹。</li>
-      <li><span class="tag">预留</span>电视上方余量 <b>912mm</b>，适合做吊柜 / 投影幕 / 灯槽；幕布类方案需另行核算。</li>
-      <li><span class="tag">说明</span>机身尺寸按 16:9 画面加 8mm（左右）/16mm（上下）边框估算，不同型号有 ±5mm 差异，订货前以实物安装图为准。</li>
-    </ul>
+    <ul id="tips"></ul>
   </div>
 </div>
 
 <script>
-const S = 18.35755975; // sqrt(16^2+9^2)
+const S = 18.35755975;                 // sqrt(16^2 + 9^2)
 const $ = id => document.getElementById(id);
 const C = {wall:'#F1EFE8',wallS:'#888780',cab:'#E1F5EE',cabS:'#0F6E56',
   scr:'#85B7EB',scrS:'#185FA5',bezel:'#2C2C2A',dim:'#888780',ext:'#C9C7BE',
   txt:'#2C2C2A',txt2:'#5F5E5A',eye:'#BA7517'};
+const DEF = {wallW:2450, wallH:2400, cabW:2300, cabH:400, pb:430, eye:1150, diag:85};
+const V = Object.assign({}, DEF);
+const R = v => Math.round(v);
 
 function vdim(x,y1,y2,label,color){
-  if(y2-y1<13) return '';
+  if(Math.abs(y2-y1)<13) return '';
   const c=color||C.dim;
   let s=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="0.9"/>`;
   s+=`<line x1="${x-5}" y1="${y1}" x2="${x+5}" y2="${y1}" stroke="${c}" stroke-width="0.9"/>`;
@@ -127,91 +147,144 @@ function vdim(x,y1,y2,label,color){
   return s;
 }
 function hdim(y,x1,x2,label){
-  if(x2-x1<26) return '';
+  if(Math.abs(x2-x1)<26) return '';
   let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.dim}" stroke-width="0.9"/>`;
   s+=`<line x1="${x1}" y1="${y-5}" x2="${x1}" y2="${y+5}" stroke="${C.dim}" stroke-width="0.9"/>`;
   s+=`<line x1="${x2}" y1="${y-5}" x2="${x2}" y2="${y+5}" stroke="${C.dim}" stroke-width="0.9"/>`;
   if(label) s+=`<text x="${(x1+x2)/2}" y="${y+17}" text-anchor="middle" font-size="12" fill="${C.txt2}">${label}</text>`;
   return s;
 }
-function ext(x1,y1,x2,y2){ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ext}" stroke-width="0.6"/>`; }
-function row(k,v){ return `<tr><th>${k}</th><td>${v}</td></tr>`; }
+const ext = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ext}" stroke-width="0.6"/>`;
+const row = (k,v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
 
 function render(){
-  const wallW=+$('wallW').value, wallH=+$('wallH').value;
-  const cabW=+$('cabW').value, cabH=+$('cabH').value;
-  const diag=+$('diag').value, pb=+$('pb').value, eye=+$('eye').value;
-  const showEye=$('showEye').checked;
+  const {wallW,wallH,cabW,cabH,pb,eye,diag} = V;
+  const showEye = $('showEye').checked;
 
-  $('v-wallW').textContent=wallW; $('v-wallH').textContent=wallH;
-  $('v-cabW').textContent=cabW;  $('v-cabH').textContent=cabH;
-  $('v-pb').textContent=pb;      $('v-eye').textContent=eye;
+  const actW = diag*25.4*16/S, actH = diag*25.4*9/S;
+  const bodyW = actW+16, bodyH = actH+32;
 
-  const actW=diag*25.4*16/S, actH=diag*25.4*9/S;
-  const bodyW=actW+16, bodyH=actH+32;
-  const s=Math.min(370/wallW,380/wallH);
-  const cx=455, floorY=470;
-  const wl=cx-wallW*s/2, wr=cx+wallW*s/2, topY=floorY-wallH*s;
-  const cl=cx-cabW*s/2, cr=cx+cabW*s/2, cTop=floorY-cabH*s;
-  const pBy=floorY-pb*s, pTy=pBy-actH*s, pcY=(pBy+pTy)/2;
-  const bl=cx-bodyW*s/2, br=cx+bodyW*s/2, bT=pTy-16*s, bB=pBy+16*s;
-  const pl=cx-actW*s/2, pr=cx+actW*s/2;
+  const objW = Math.max(wallW, bodyW, cabW);
+  const objH = Math.max(wallH, pb+actH+16, cabH);
+  const s = Math.min(340/objW, 380/objH);
+  const cx = 420, floorY = 470;
+  const wl = cx-wallW*s/2, wr = cx+wallW*s/2, topY = floorY-wallH*s;
+  const cl = cx-cabW*s/2, cr = cx+cabW*s/2, cTop = floorY-cabH*s;
+  const pBy = floorY-pb*s, pTy = pBy-actH*s, pcY = (pBy+pTy)/2;
+  const bl = cx-bodyW*s/2, br = cx+bodyW*s/2, bT = pTy-16*s;
+  const pl = cx-actW*s/2, pr = cx+actW*s/2;
 
-  const gapCab=pb-cabH, topRoom=wallH-(pb+actH), side=(wallW-bodyW)/2, cabSide=(wallW-cabW)/2;
-  const pcH=pb+actH/2, eyeY=floorY-eye*s;
+  const gapCab = pb-cabH, topRoom = wallH-(pb+actH);
+  const side = (wallW-bodyW)/2, cabSide = (wallW-cabW)/2, pcH = pb+actH/2;
+  const eyeY = floorY-eye*s;
 
   let g='';
   g+=`<rect x="${wl}" y="${topY}" width="${wallW*s}" height="${wallH*s}" rx="2" fill="${C.wall}" stroke="${C.wallS}" stroke-width="0.6"/>`;
-  g+=`<line x1="${cx-260}" y1="${floorY}" x2="${cx+260}" y2="${floorY}" stroke="#444441" stroke-width="1.6"/>`;
+  g+=`<line x1="${cx-250}" y1="${floorY}" x2="${cx+250}" y2="${floorY}" stroke="#444441" stroke-width="1.6"/>`;
   g+=`<rect x="${cl}" y="${cTop}" width="${cabW*s}" height="${cabH*s}" rx="2" fill="${C.cab}" stroke="${C.cabS}" stroke-width="0.6"/>`;
   if(cabH*s>24) g+=`<text x="${cx}" y="${cTop+cabH*s/2}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="${C.cabS}">电视柜 ${cabW} × ${cabH}</text>`;
   g+=`<rect x="${bl}" y="${bT}" width="${bodyW*s}" height="${bodyH*s}" rx="3" fill="${C.bezel}"/>`;
   g+=`<rect x="${pl}" y="${pTy}" width="${actW*s}" height="${actH*s}" rx="1" fill="${C.scr}" stroke="${C.scrS}" stroke-width="0.6"/>`;
   if(actH*s>46){
     g+=`<text x="${cx}" y="${pcY-30}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">${diag}″ 电视</text>`;
-    g+=`<text x="${cx}" y="${pcY-12}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">画面 ${Math.round(actW)} × ${Math.round(actH)}</text>`;
+    g+=`<text x="${cx}" y="${pcY-12}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">画面 ${R(actW)} × ${R(actH)}</text>`;
   }
   if(showEye){
     g+=`<line x1="${wl}" y1="${eyeY}" x2="${wr}" y2="${eyeY}" stroke="${C.eye}" stroke-width="1" stroke-dasharray="7 5"/>`;
     g+=`<text x="${wr+8}" y="${eyeY}" font-size="12" fill="${C.eye}" dominant-baseline="central">视线 ${eye}</text>`;
   }
-  g+=`<line x1="${br}" y1="${pcY}" x2="${600}" y2="${pcY}" stroke="${C.scrS}" stroke-width="0.9" stroke-dasharray="6 4"/>`;
-  g+=`<text x="${608}" y="${pcY-11}" font-size="12" fill="${C.scrS}">画面中心 ${Math.round(pcH)}</text>`;
-  g+=`<line x1="${br}" y1="${pBy}" x2="${600}" y2="${pBy}" stroke="${C.scrS}" stroke-width="0.9" stroke-dasharray="6 4"/>`;
-  g+=`<text x="${608}" y="${pBy-11}" font-size="12" fill="${C.scrS}">画面下沿 ${pb}</text>`;
+  g+=`<line x1="${br}" y1="${pcY}" x2="600" y2="${pcY}" stroke="${C.scrS}" stroke-width="0.9" stroke-dasharray="6 4"/>`;
+  g+=`<text x="606" y="${pcY-11}" font-size="12" fill="${C.scrS}">画面中心 ${R(pcH)}</text>`;
+  g+=`<line x1="${br}" y1="${pBy}" x2="600" y2="${pBy}" stroke="${C.scrS}" stroke-width="0.9" stroke-dasharray="6 4"/>`;
+  g+=`<text x="606" y="${pBy-11}" font-size="12" fill="${C.scrS}">画面下沿 ${pb}</text>`;
 
   g+=ext(210,topY,wl,topY)+ext(210,pTy,pl,pTy)+ext(170,pTy,pl,pTy)+ext(170,pBy,pl,pBy);
-  g+=vdim(250,topY,floorY,`墙高 ${wallH}`);
-  g+=vdim(210,topY,pTy,`距顶 ${Math.round(topRoom)}`);
-  g+=vdim(170,pTy,pBy,`画面 ${Math.round(actH)}`);
-  g+=vdim(130,pBy,cTop,`${gapCab>=0?gapCab:0}`);
+  g+=vdim(210,topY,floorY,`墙高 ${wallH}`);
+  if(pTy>topY+13) g+=vdim(170,topY,pTy,`距顶 ${R(topRoom)}`);
+  g+=vdim(130,pTy,pBy,`画面 ${R(actH)}`);
+  if(gapCab>=0) g+=vdim(90,pBy,cTop,`${R(gapCab)}`);
 
   g+=ext(wl,floorY,wl,498)+ext(wr,floorY,wr,498)+ext(cl,floorY,cl,528)+ext(cr,floorY,cr,528)+ext(bl,floorY,bl,558)+ext(br,floorY,br,558);
   g+=hdim(492,wl,wr,`墙宽 ${wallW}`);
   g+=hdim(522,cl,cr,`电视柜 ${cabW}`);
-  g+=hdim(552,bl,br,`机身 ${Math.round(bodyW)}`);
+  g+=hdim(552,bl,br,`机身 ${R(bodyW)}`);
 
-  $('svg').innerHTML=g;
+  $('svg').innerHTML = g;
 
   $('t1').innerHTML =
     row('墙体尺寸',`${wallW} × ${wallH}`) +
-    row('电视柜',`${cabW} × ${cabH}（落墙居中）`) +
-    row('柜体左右留边',`${Math.round(cabSide)} / ${Math.round(cabSide)}`) +
-    row('电视画面（16:9）',`${Math.round(actW)} × ${Math.round(actH)}`) +
-    row('机身外框',`${Math.round(bodyW)} × ${Math.round(bodyH)}`) +
-    row('电视左右留边',`${Math.round(side)} / ${Math.round(side)}`);
+    row('电视柜',`${cabW} × ${cabH}（落地居中）`) +
+    row('柜体左右留边',`${R(cabSide)} / ${R(cabSide)}`) +
+    row('电视画面（16:9）',`${R(actW)} × ${R(actH)}`) +
+    row('机身外框',`${R(bodyW)} × ${R(bodyH)}`) +
+    row('电视左右留边',`${R(side)} / ${R(side)}`);
 
   $('t2').innerHTML =
     row('画面下沿离地',`${pb} mm`) +
-    row('画面中心离地',`${Math.round(pcH)} mm`) +
-    row('画面上沿离地',`${Math.round(pb+actH)} mm`) +
-    row('柜顶 → 画面下沿',`${Math.round(gapCab)} mm`) +
-    row('画面上沿 → 顶棚',`${Math.round(topRoom)} mm`) +
-    row('中心 vs 视线 ${eye}',`${Math.round(pcH-eye)>0?'低':'高'} ${Math.abs(Math.round(pcH-eye))} mm`) +
+    row('画面中心离地',`${R(pcH)} mm`) +
+    row('画面上沿离地',`${R(pb+actH)} mm`) +
+    row('柜顶 → 画面下沿',`${R(gapCab)} mm`) +
+    row('画面上沿 → 顶棚',`${R(topRoom)} mm`) +
+    row('中心 vs 视线 '+eye,`${pcH-eye>0?'低':'高'} ${Math.abs(R(pcH-eye))} mm`) +
     row('建议观看距离',`${(diag*25.4*1.2/1000).toFixed(1)} – ${(diag*25.4*1.5/1000).toFixed(1)} m（4K）`);
+
+  const bad = [];
+  if(pb<0) bad.push('画面下沿低于地面');
+  if(gapCab<0) bad.push(`画面下沿低于柜顶 ${R(-gapCab)} mm，电视与柜体干涉`);
+  if(topRoom<0) bad.push(`画面上沿超出顶棚 ${R(-topRoom)} mm`);
+  if(bodyW>wallW) bad.push(`机身宽于墙体 ${R(bodyW-wallW)} mm`);
+  if(cabW>wallW) bad.push(`柜体宽于墙体 ${R(cabW-wallW)} mm`);
+  if(cabH>wallH) bad.push(`柜体高于墙体 ${R(cabH-wallH)} mm`);
+  const wb=$('warn');
+  if(bad.length){ wb.classList.remove('hide'); wb.innerHTML='<b>尺寸冲突：</b>'+bad.join('；'); }
+  else { wb.classList.add('hide'); wb.innerHTML=''; }
+
+  const tips=[];
+  if(gapCab<0) tips.push(['bad','冲突','画面下沿低于柜顶 '+R(-gapCab)+' mm，电视与柜体干涉，请抬高电视或降低柜体。']);
+  else if(gapCab<80) tips.push(['warn','关键','柜顶 → 画面下沿仅 '+R(gapCab)+' mm，电视必须壁挂，柜面不要摆机顶盒、音响等占位物。']);
+  else tips.push(['warn','可用','柜顶 → 画面下沿 '+R(gapCab)+' mm，柜面可布置音响 / 机顶盒。']);
+  const d=R(pcH-eye);
+  tips.push(['', '视线','画面中心离地 '+R(pcH)+' mm，比参考视线 '+eye+' '+(d>0?'低':'高')+' '+Math.abs(d)+' mm。']);
+  tips.push(['', '机位','机身左右各留 '+R(side)+' mm（墙宽 '+wallW+' − 机身 '+R(bodyW)+'），两侧可做暗藏灯带或收口条。']);
+  if(topRoom<0) tips.push(['bad','冲突','画面上沿超出顶棚 '+R(-topRoom)+' mm。']);
+  else tips.push(['', '预留','画面上沿 → 顶棚余量 '+R(topRoom)+' mm，可做吊柜 / 灯槽。']);
+  tips.push(['', '距离',diag+' 寸（对角 '+R(diag*25.4)+' mm）4K 建议观看距离 '+(diag*25.4*1.2/1000).toFixed(1)+'–'+(diag*25.4*1.5/1000).toFixed(1)+' m。']);
+  tips.push(['', '说明','机身尺寸按 16:9 画面加 8mm（左右）/16mm（上下）边框估算，不同型号有 ±5mm 差异，订货前以实物安装图为准。']);
+  $('tips').innerHTML = tips.map(t=>`<li><span class="tag ${t[0]}">${t[1]}</span>${t[2]}</li>`).join('');
 }
-['wallW','wallH','cabW','cabH','pb','diag','eye','showEye'].forEach(id=>{
-  $(id).addEventListener('input',render);
+
+function bindNum(id,key){
+  const el=$(id);
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);
+    if(isFinite(v)&&v>0){ V[key]=v; el.classList.remove('bad'); }
+    else el.classList.add('bad');
+    render();
+  });
+}
+['wallW','wallH','cabW','cabH','pb','eye'].forEach(id=>bindNum(id,id));
+bindNum('diagCustom','diag');
+
+$('diag').addEventListener('change',()=>{
+  const val=$('diag').value;
+  const custom = val==='custom';
+  $('diagWrap').classList.toggle('hide',!custom);
+  if(custom){
+    const v=parseFloat($('diagCustom').value);
+    if(isFinite(v)&&v>0) V.diag=v;
+  } else V.diag=parseFloat(val);
+  render();
+});
+$('showEye').addEventListener('change',render);
+$('reset').addEventListener('click',()=>{
+  Object.assign(V,DEF);
+  $('wallW').value=DEF.wallW; $('wallH').value=DEF.wallH;
+  $('cabW').value=DEF.cabW;   $('cabH').value=DEF.cabH;
+  $('pb').value=DEF.pb;       $('eye').value=DEF.eye;
+  $('diag').value='85';       $('diagCustom').value=DEF.diag;
+  $('diagWrap').classList.add('hide');
+  document.querySelectorAll('.inp input').forEach(i=>i.classList.remove('bad'));
+  render();
 });
 render();
 </script>
