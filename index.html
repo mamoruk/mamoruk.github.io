@@ -188,6 +188,8 @@
             grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
             gap: 12px;
         }
+        /* 家书按真实楼栋位置排布，固定三列 */
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
 
         /* 入口卡片 */
         .entry {
@@ -242,6 +244,7 @@
             body { padding: 12px 12px 32px; }
             .hero { padding: 24px 20px; border-radius: 16px; }
             .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
             .entry { min-height: 80px; padding: 12px 13px; }
             .entry .name { font-size: 14px; }
             .toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
@@ -311,7 +314,7 @@
                     <h2>楼栋家书存档</h2>
                     <span class="note">腾讯文档 · 新窗口打开</span>
                 </div>
-                <div class="grid">
+                <div class="grid grid-3">
                     <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ae8pj7" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">12 栋</span></a>
                     <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=mz4xva" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">11 栋</span></a>
                     <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=0h3dap" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">10 栋</span></a>
@@ -336,7 +339,6 @@
                     <a class="entry t-128" href="light.html"><span class="code">计算</span><span class="name">灯带功率需求计算</span></a>
                     <a class="entry t-128" href="zhuji/index.html"><span class="code">管理</span><span class="name">装修流程管理</span></a>
                     <a class="entry t-128" href="tv-wall-elevation.html"><span class="code">计算</span><span class="name">电视尺寸计算</span></a>
-                    <a class="entry t-other" href="wxedit.html"><span class="code">编辑</span><span class="name">富文本编辑器</span></a>
                 </div>
             </section>
         </main>
