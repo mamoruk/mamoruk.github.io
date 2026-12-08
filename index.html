@@ -380,16 +380,27 @@
         }
 
         @media (max-width: 640px) {
-            body { padding: 12px 12px 32px; }
-            .hero { padding: 24px 20px; border-radius: 14px; }
+            body { padding: 12px 12px 32px; font-size: 16px; }
+            .hero { padding: 22px 18px; border-radius: 14px; }
+            .wechat {
+                flex-wrap: nowrap;
+                width: 100%;
+                min-height: 52px;
+                padding: 10px 14px;
+                border-radius: 14px;
+                text-align: left;
+            }
+            .wechat > span:nth-child(2) { flex: 1; min-width: 0; }
+            .wechat .hint { display: none; }
+            .search input { font-size: 16px; }
+            .search kbd { display: none; }
+            .section[data-accent="94"] .section-head .note { display: none; }
             .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
             .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
             .entry { min-height: 80px; padding: 11px 12px; }
-            .entry .name { font-size: 14px; }
+            .entry .name { font-size: 15px; }
             .toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
             .count { text-align: right; }
-            .search kbd { display: none; }
-            .wechat .hint { display: none; }
         }
 
         @media (prefers-reduced-motion: reduce) {
