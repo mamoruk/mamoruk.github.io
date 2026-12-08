@@ -14,6 +14,7 @@
             --ink: #0f172a;
             --muted: #475569;
             --line: #dbe3ec;
+            --fold-line: #9fb0c4;
             --accent: #0f766e;
             --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
             --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
@@ -39,6 +40,7 @@
                 --ink: #e8eef7;
                 --muted: #a7b5c8;
                 --line: #283950;
+                --fold-line: #5b6f8a;
                 --accent: #2dd4bf;
                 --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
                 --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -224,7 +226,15 @@
         .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
         /* 分区 */
-        .section { margin-top: 32px; scroll-margin-top: 16px; }
+        .section {
+            --accent-ink: var(--c128-ink);
+            --tint: var(--t128);
+            margin-top: 32px;
+            scroll-margin-top: 16px;
+        }
+        .section[data-accent="94"] { --accent-ink: var(--c94-ink); --tint: var(--t94); }
+        .section[data-accent="104"] { --accent-ink: var(--c104-ink); --tint: var(--t104); }
+        .section[data-accent="other"] { --accent-ink: var(--cother-ink); --tint: var(--tother); }
         .section-head {
             display: flex;
             align-items: center;
@@ -255,12 +265,25 @@
             font-size: 11px;
             font-weight: 700;
         }
-        .section > summary { cursor: pointer; list-style: none; }
+        .section > summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
         .section > summary::-webkit-details-marker { display: none; }
+        .section > summary:hover { background: var(--surface); border-color: var(--line); }
+        .section:not([open]) > summary {
+            background: var(--surface);
+            border: 1px dashed var(--fold-line);
+            box-shadow: var(--shadow-sm);
+        }
         .section > summary::after {
             content: "";
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             margin-left: auto;
             border-right: 2px solid var(--muted);
             border-bottom: 2px solid var(--muted);
@@ -268,7 +291,22 @@
             transition: transform 0.2s ease;
         }
         .section[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-        .section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+        .fold-hint {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--tint);
+            color: var(--accent-ink);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .section:not([open]) > summary .fold-hint { display: inline-flex; }
+        .section:not([open]) > summary::after { margin-left: 8px; }
+        .section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
         .section[data-accent="94"] .section-icon,
         .section[data-accent="94"] .section-head .num { --accent-ink: var(--c94-ink); --tint: var(--t94); }
         .section[data-accent="104"] .section-icon,
@@ -399,6 +437,7 @@
                     <h2>VR 全景 &amp; 照片</h2>
                     <span class="num">12</span>
                     <span class="note">紫 94 · 橙 104 · 红 128 · 青 其他</span>
+                    <span class="fold-hint">展开 12 项</span>
                 </summary>
                 <div class="grid">
                     <a class="entry t-94" href="94a.html"><span class="code">94 · C1</span><span class="name">边套 VR</span></a>
@@ -421,6 +460,7 @@
                     <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg></span>
                     <h2>楼栋进度更新</h2>
                     <span class="num">1</span>
+                    <span class="fold-hint">展开 1 项</span>
                 </summary>
                 <div class="grid">
                     <a class="entry t-other" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=BB08J2" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">在线表格</span><span class="name">楼栋进度汇总</span></a>
@@ -433,6 +473,7 @@
                     <h2>楼栋家书存档</h2>
                     <span class="num">9</span>
                     <span class="note">按真实楼栋位置排列 · 新窗口打开</span>
+                    <span class="fold-hint">展开 9 项</span>
                 </summary>
                 <div class="grid grid-3">
                     <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ae8pj7" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">家书</span><span class="name">12 栋</span></a>
@@ -453,6 +494,7 @@
                     <h2>工具</h2>
                     <span class="num">6</span>
                     <span class="note">本地计算，无需联网</span>
+                    <span class="fold-hint">展开 6 项</span>
                 </summary>
                 <div class="grid">
                     <a class="entry t-128" href="arcs2.html"><span class="code">计算</span><span class="name">放样圆弧计算</span></a>
