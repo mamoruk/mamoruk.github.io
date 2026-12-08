@@ -2,156 +2,402 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>虹桥和著一期 - 毛坯结构VR存档</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="虹桥和著一期毛坯结构 VR 全景、照片存档，以及楼栋进度、家书与装修工具入口。">
+    <meta name="theme-color" content="#1f2937">
+    <title>虹桥和著一期 · 毛坯结构 VR 存档</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236950a1'/%3E%3Cpath d='M6 15 16 6l10 9v11H6V15Z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --ink: #1f2937;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --c94: #6950a1;
+            --c104: #fcaf17;
+            --c128: #f15b6c;
+            --cother: #00a6ac;
         }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1220;
+                --surface: #111c2e;
+                --ink: #e6edf7;
+                --muted: #94a3b8;
+                --line: #25344a;
+                --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        [hidden] { display: none !important; }
 
         body {
-            font-family: "Microsoft YaHei", sans-serif;
-            background: #f5f7fa;
-            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--ink);
             min-height: 100vh;
+            padding: 20px 16px 40px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
+        .page { max-width: 920px; margin: 0 auto; }
+
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            padding: 10px 16px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+        .skip-link:focus { left: 16px; }
+
+        /* 头部 */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1f2937, #334155);
+            color: #fff;
+            border-radius: 20px;
+            padding: 30px 28px;
+            box-shadow: var(--shadow);
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            top: -80px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            opacity: 0.72;
+            margin-bottom: 10px;
+        }
+        .hero h1 { font-size: clamp(22px, 4.5vw, 30px); line-height: 1.3; }
+        .subtitle { margin-top: 8px; font-size: 14px; opacity: 0.8; }
+
+        .wechat {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .wechat:hover { background: rgba(255, 255, 255, 0.2); }
+        .wechat:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        .wechat .badge {
+            display: inline-grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f15b6c;
+            font-size: 11px;
+            font-weight: 700;
+            flex: none;
+        }
+        .wechat strong { letter-spacing: 0.04em; }
+        .wechat .hint {
+            font-size: 12px;
+            opacity: 0.75;
+            padding-left: 10px;
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
         }
 
-        /* 标题样式 */
-        .title {
-            text-align: center;
-            margin: 40px 0 30px;
-            color: #2c3e50;
-            line-height: 1.6;
+        /* 搜索 */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 4px;
         }
-
-        .title h1 {
-            font-size: 26px;
-            margin-bottom: 8px;
-            color: #2d3748;
-        }
-
-        .title p {
-            font-size: 16px;
-            color: #718096;
-        }
-		.wx {
-            font-size: 20px;
-			font-weight:bold;
-            color: #f15b6c;
-			text-align: center;
-            margin: 10px 0 30px;
-            line-height: 1.6;
-        }
-
-        /* 按钮网格 */
-		.grid1 {
-            display: grid;
-            grid-template-columns: repeat(1, 1fr);
-            gap: 16px;
-        }
-        .grid2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-		.grid3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        /* 按钮样式 */
-        .btn {
-            display: block;
-            background: #4299e1;
-            color: white;
-            text-align: center;
-            padding: 22px 16px;
+        .search {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--line);
             border-radius: 12px;
+            padding: 0 14px;
+            box-shadow: var(--shadow);
+            color: var(--muted);
+        }
+        .search:focus-within { border-color: #6950a1; }
+        .search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 15px;
+            padding: 12px 0;
+            outline: none;
+        }
+        .search input::placeholder { color: var(--muted); }
+        .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+        /* 分区 */
+        .section { margin-top: 28px; }
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .section-head::before {
+            content: "";
+            width: 4px;
+            height: 17px;
+            border-radius: 2px;
+            background: var(--c128);
+        }
+        .section-head h2 { font-size: 17px; }
+        .section-head .note { font-size: 12px; color: var(--muted); }
+        .section[data-accent="94"] .section-head::before { background: var(--c94); }
+        .section[data-accent="104"] .section-head::before { background: var(--c104); }
+        .section[data-accent="other"] .section-head::before { background: var(--cother); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+            gap: 12px;
+        }
+
+        /* 入口卡片 */
+        .entry {
+            --accent: var(--cother);
+            --entry-ink: #1f2937;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 88px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: var(--entry-ink);
             text-decoration: none;
-            font-size: 18px;
-            font-weight: bold;
-            box-shadow: 0 4px 10px rgba(66, 153, 225, 0.2);
-            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .t-94 { --accent: var(--c94); --entry-ink: #fff; }
+        .t-104 { --accent: var(--c104); }
+        .t-128 { --accent: var(--c128); }
+        .t-other { --accent: var(--cother); }
+        .entry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+        }
+        .entry:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+        .entry .code {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            opacity: 0.85;
+        }
+        .entry .name { font-size: 15px; font-weight: 700; line-height: 1.35; }
+        .entry .ext {
+            position: absolute;
+            right: 12px;
+            top: 10px;
+            font-size: 14px;
+            opacity: 0.75;
         }
 
-        .btn:hover {
-            background: #3182ce;
-            transform: translateY(-2px);
+        .foot {
+            margin-top: 34px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
         }
 
-        .btn:active {
-            transform: translateY(0);
+        @media (max-width: 520px) {
+            body { padding: 12px 12px 32px; }
+            .hero { padding: 24px 20px; border-radius: 16px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+            .entry { min-height: 80px; padding: 12px 13px; }
+            .entry .name { font-size: 14px; }
+            .toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+            .count { text-align: right; }
         }
 
-        /* 不同户型颜色区分 */
-        .btn-94 { background: #6950a1; }
-        .btn-104 { background: #fcaf17; }
-        .btn-128 { background: #f15b6c; }
-		.btn-other { background: #00a6ac; }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
     </style>
 </head>
-
 <body>
-    <div class="container">
-		<p class="wx">和著一期&二期业主交流群　WX：ww248029808</p>
-        <div class="title">
-            <h1>虹桥和著一期</h1>
-            <p>=====毛坯结构VR全景&照片存档=====</p>
-        </div>
-        <div class="grid2">
-            <a href="94a.html" class="btn btn-94">94-C1户型-边套VR</a>
-            <a href="94b.html" class="btn btn-94">94-C1户型-中间套VR</a>
-			<a href="104a.html" class="btn btn-104">104-B1户型-边套VR</a>
-            <a href="104a2.html" class="btn btn-104">104-B1户型-边套VR2</a>
-			<a href="104a-img.html" class="btn btn-104">104边套 户型照片</a>
-			<a href="104b.html" class="btn btn-104">104-B1户型-中间套VR</a>
-            <a href="104b2.html" class="btn btn-104">104-B户型-中间套VR</a>
-			<a href="104b-img.html" class="btn btn-104">104-B户型-中间套照片</a>
-			<a href="128a.html" class="btn btn-128">128-A1户型-中间套VR</a>
-            <a href="128a2.html" class="btn btn-128">128-A户型-边套VR</a>
-            <a href="128b-img.html" class="btn btn-128">128中间套 户型照片</a>
-			<a href="other.html" class="btn btn-other">其他</a>
-        </div>
-		
-        <div class="title">
-            <p>==========楼栋进度更新==========</p>
-        </div>
-		
-		<div class="grid1">
-            <a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=BB08J2" class="btn btn-other">楼栋进度汇总</a>
-        </div>
-		        <div class="title">
-            <p>==========楼栋家书存档==========</p>
-        </div>
-		<div class="grid3">
-            <a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ae8pj7" class="btn btn-128">12栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=mz4xva" class="btn btn-128">11栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=0h3dap" class="btn btn-104">10栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=zerib2" class="btn btn-104">8栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=akuyxs" class="btn btn-128">7栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=gif9zw" class="btn btn-104">6栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=o246oo" class="btn btn-94">3栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ibz9d4" class="btn btn-104">2栋</a>
-			<a href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=o8ydci" class="btn btn-other">样板间</a>
-        </div>
-		<div class="title">
-		     <p>==========工具==========</p>
-        </div>
-		<div class="grid2">
-            <a href="arcs2.html" class="btn btn-128">放样圆弧计算</a>
-			<a href="sensor-coverage-planner.html" class="btn btn-128">人在传感器位置计算</a>
-			<a href="light.html" class="btn btn-128">灯带功率需求计算</a>
-			<a href="zhuji/index.html" class="btn btn-128">装修流程管理</a>
-			<a href="tv-wall-elevation.html" class="btn btn-128">电视尺寸计算</a>
-        </div>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="page">
+        <header class="hero">
+            <p class="eyebrow">虹桥和著 · 业主自建资料库</p>
+            <h1>毛坯结构 VR 全景 &amp; 照片存档</h1>
+            <p class="subtitle">一期 · 94 / 104 / 128 户型 · 附楼栋进度、家书与实用工具</p>
+            <button class="wechat" id="copyWechat" type="button" aria-label="复制业主交流群微信号 ww248029808">
+                <span class="badge" aria-hidden="true">微</span>
+                <span>和著一期 &amp; 二期业主交流群 · WX：<strong>ww248029808</strong></span>
+                <span class="hint" id="copyHint">点击复制</span>
+            </button>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <div class="toolbar">
+                <label class="search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    <input id="search" type="search" placeholder="搜索入口：户型、楼栋、工具…（按 / 快速定位）" autocomplete="off" aria-label="搜索页面入口">
+                </label>
+                <span class="count" id="resultCount" aria-live="polite"></span>
+            </div>
+
+            <section class="section" data-accent="94">
+                <div class="section-head">
+                    <h2>VR 全景 &amp; 照片</h2>
+                    <span class="note">紫 94 · 橙 104 · 红 128 · 青 其他</span>
+                </div>
+                <div class="grid">
+                    <a class="entry t-94" href="94a.html"><span class="code">94 · C1</span><span class="name">边套 VR</span></a>
+                    <a class="entry t-94" href="94b.html"><span class="code">94 · C1</span><span class="name">中间套 VR</span></a>
+                    <a class="entry t-104" href="104a.html"><span class="code">104 · B1</span><span class="name">边套 VR</span></a>
+                    <a class="entry t-104" href="104a2.html"><span class="code">104 · B1</span><span class="name">边套 VR 2</span></a>
+                    <a class="entry t-104" href="104a-img.html"><span class="code">104 · 照片</span><span class="name">边套户型照片</span></a>
+                    <a class="entry t-104" href="104b.html"><span class="code">104 · B1</span><span class="name">中间套 VR</span></a>
+                    <a class="entry t-104" href="104b2.html"><span class="code">104 · B</span><span class="name">中间套 VR</span></a>
+                    <a class="entry t-104" href="104b-img.html"><span class="code">104 · 照片</span><span class="name">中间套照片</span></a>
+                    <a class="entry t-128" href="128a.html"><span class="code">128 · A1</span><span class="name">中间套 VR</span></a>
+                    <a class="entry t-128" href="128a2.html"><span class="code">128 · A</span><span class="name">边套 VR</span></a>
+                    <a class="entry t-128" href="128b-img.html"><span class="code">128 · 照片</span><span class="name">中间套户型照片</span></a>
+                    <a class="entry t-other" href="other.html"><span class="code">其他</span><span class="name">现场照片</span></a>
+                </div>
+            </section>
+
+            <section class="section" data-accent="other">
+                <div class="section-head">
+                    <h2>楼栋进度更新</h2>
+                </div>
+                <div class="grid">
+                    <a class="entry t-other" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=BB08J2" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">在线表格</span><span class="name">楼栋进度汇总</span></a>
+                </div>
+            </section>
+
+            <section class="section" data-accent="128">
+                <div class="section-head">
+                    <h2>楼栋家书存档</h2>
+                    <span class="note">腾讯文档 · 新窗口打开</span>
+                </div>
+                <div class="grid">
+                    <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ae8pj7" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">12 栋</span></a>
+                    <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=mz4xva" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">11 栋</span></a>
+                    <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=0h3dap" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">10 栋</span></a>
+                    <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=zerib2" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">8 栋</span></a>
+                    <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=akuyxs" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">7 栋</span></a>
+                    <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=gif9zw" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">6 栋</span></a>
+                    <a class="entry t-94" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=o246oo" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">3 栋</span></a>
+                    <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ibz9d4" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">2 栋</span></a>
+                    <a class="entry t-other" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=o8ydci" target="_blank" rel="noopener noreferrer"><span class="ext" aria-hidden="true">↗</span><span class="code">家书</span><span class="name">样板间</span></a>
+                </div>
+            </section>
+
+            <section class="section" data-accent="104">
+                <div class="section-head">
+                    <h2>工具</h2>
+                    <span class="note">本地计算，无需联网</span>
+                </div>
+                <div class="grid">
+                    <a class="entry t-128" href="arcs2.html"><span class="code">计算</span><span class="name">放样圆弧计算</span></a>
+                    <a class="entry t-128" href="sensor-coverage-planner.html"><span class="code">规划</span><span class="name">人在传感器位置计算</span></a>
+                    <a class="entry t-128" href="sensor-coverage-planner2.html"><span class="code">规划 · v2</span><span class="name">传感器覆盖规划器</span></a>
+                    <a class="entry t-128" href="light.html"><span class="code">计算</span><span class="name">灯带功率需求计算</span></a>
+                    <a class="entry t-128" href="zhuji/index.html"><span class="code">管理</span><span class="name">装修流程管理</span></a>
+                    <a class="entry t-128" href="tv-wall-elevation.html"><span class="code">计算</span><span class="name">电视尺寸计算</span></a>
+                    <a class="entry t-other" href="wxedit.html"><span class="code">编辑</span><span class="name">富文本编辑器</span></a>
+                </div>
+            </section>
+        </main>
+
+        <footer class="foot">虹桥和著一期 · 毛坯 VR 与资料存档</footer>
     </div>
+
+    <script>
+        (function () {
+            var input = document.getElementById('search');
+            var count = document.getElementById('resultCount');
+            var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+            var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+
+            function applyFilter() {
+                var q = input.value.trim().toLowerCase();
+                var shown = 0;
+                entries.forEach(function (el) {
+                    var hay = (el.getAttribute('data-search') || el.textContent).toLowerCase();
+                    var ok = !q || hay.indexOf(q) !== -1;
+                    el.hidden = !ok;
+                    if (ok) shown++;
+                });
+                sections.forEach(function (sec) {
+                    var any = Array.prototype.slice.call(sec.querySelectorAll('.entry')).some(function (el) { return !el.hidden; });
+                    sec.hidden = !any;
+                });
+                count.textContent = q ? '匹配 ' + shown + ' / ' + entries.length : '共 ' + entries.length + ' 个入口';
+            }
+
+            input.addEventListener('input', applyFilter);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === '/' && document.activeElement !== input) {
+                    e.preventDefault();
+                    input.focus();
+                }
+            });
+            applyFilter();
+
+            var btn = document.getElementById('copyWechat');
+            var hint = document.getElementById('copyHint');
+            btn.addEventListener('click', function () {
+                var text = 'ww248029808';
+                function done(msg) {
+                    hint.textContent = msg;
+                    setTimeout(function () { hint.textContent = '点击复制'; }, 2000);
+                }
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function () { done('已复制'); }, function () { done('请手动复制'); });
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); done('已复制'); } catch (err) { done('请手动复制'); }
+                    document.body.removeChild(ta);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
