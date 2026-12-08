@@ -255,6 +255,20 @@
             font-size: 11px;
             font-weight: 700;
         }
+        .section > summary { cursor: pointer; list-style: none; }
+        .section > summary::-webkit-details-marker { display: none; }
+        .section > summary::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            margin-left: auto;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+        .section[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+        .section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
         .section[data-accent="94"] .section-icon,
         .section[data-accent="94"] .section-head .num { --accent-ink: var(--c94-ink); --tint: var(--t94); }
         .section[data-accent="104"] .section-icon,
@@ -270,52 +284,52 @@
         /* 家书按真实楼栋位置排布，固定三列 */
         .grid-3 { grid-template-columns: repeat(3, 1fr); }
 
-        /* 入口卡片 */
+        /* 入口卡片：整块户型色 + 白字 */
         .entry {
             --accent: var(--cother);
-            --accent-ink: var(--cother-ink);
-            --tint: var(--tother);
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 8px;
-            min-height: 84px;
-            padding: 13px 16px;
-            border: 1px solid var(--line);
-            border-left: 4px solid var(--accent);
-            border-radius: 12px;
-            background: var(--surface);
-            color: var(--ink);
+            gap: 10px;
+            min-height: 88px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: #fff;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: var(--shadow-sm);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .t-94 { --accent: var(--c94); --accent-ink: var(--c94-ink); --tint: var(--t94); }
-        .t-104 { --accent: var(--c104); --accent-ink: var(--c104-ink); --tint: var(--t104); }
-        .t-128 { --accent: var(--c128); --accent-ink: var(--c128-ink); --tint: var(--t128); }
-        .t-other { --accent: var(--cother); --accent-ink: var(--cother-ink); --tint: var(--tother); }
+        .t-94 { --accent: var(--c94); }
+        .t-104 { --accent: var(--c104); }
+        .t-128 { --accent: var(--c128); }
+        .t-other { --accent: var(--cother); }
         .entry:hover {
-            transform: translateY(-2px);
-            background: var(--tint);
-            border-color: var(--accent);
-            box-shadow: var(--shadow);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
         }
+        .entry:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
         .entry .code {
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.08em;
-            color: var(--accent-ink);
+            color: rgba(255, 255, 255, 0.86);
         }
-        .entry .name { font-size: 15px; font-weight: 600; line-height: 1.4; }
+        .entry .name {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+        }
         .entry .ext {
             position: absolute;
             right: 12px;
             top: 11px;
             width: 14px;
             height: 14px;
-            color: var(--muted);
+            color: rgba(255, 255, 255, 0.8);
         }
 
         .foot {
@@ -379,13 +393,13 @@
                 <span class="count" id="resultCount" aria-live="polite"></span>
             </div>
 
-            <section class="section" data-accent="94">
-                <div class="section-head">
+            <details class="section" data-accent="94" data-base="false">
+                <summary class="section-head">
                     <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 10 9 6 9-6"/></svg></span>
                     <h2>VR 全景 &amp; 照片</h2>
                     <span class="num">12</span>
                     <span class="note">紫 94 · 橙 104 · 红 128 · 青 其他</span>
-                </div>
+                </summary>
                 <div class="grid">
                     <a class="entry t-94" href="94a.html"><span class="code">94 · C1</span><span class="name">边套 VR</span></a>
                     <a class="entry t-94" href="94b.html"><span class="code">94 · C1</span><span class="name">中间套 VR</span></a>
@@ -400,26 +414,26 @@
                     <a class="entry t-128" href="128b-img.html"><span class="code">128 · 照片</span><span class="name">中间套户型照片</span></a>
                     <a class="entry t-other" href="other.html"><span class="code">其他</span><span class="name">现场照片</span></a>
                 </div>
-            </section>
+            </details>
 
-            <section class="section" data-accent="other">
-                <div class="section-head">
+            <details class="section" data-accent="other" data-base="false">
+                <summary class="section-head">
                     <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg></span>
                     <h2>楼栋进度更新</h2>
                     <span class="num">1</span>
-                </div>
+                </summary>
                 <div class="grid">
                     <a class="entry t-other" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=BB08J2" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">在线表格</span><span class="name">楼栋进度汇总</span></a>
                 </div>
-            </section>
+            </details>
 
-            <section class="section" data-accent="128">
-                <div class="section-head">
+            <details class="section" data-accent="128" data-base="false">
+                <summary class="section-head">
                     <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></span>
                     <h2>楼栋家书存档</h2>
                     <span class="num">9</span>
                     <span class="note">按真实楼栋位置排列 · 新窗口打开</span>
-                </div>
+                </summary>
                 <div class="grid grid-3">
                     <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ae8pj7" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">家书</span><span class="name">12 栋</span></a>
                     <a class="entry t-128" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=mz4xva" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">家书</span><span class="name">11 栋</span></a>
@@ -431,15 +445,15 @@
                     <a class="entry t-104" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=ibz9d4" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">家书</span><span class="name">2 栋</span></a>
                     <a class="entry t-other" href="https://docs.qq.com/sheet/DTU9FT25kUHJvaHZu?tab=o8ydci" target="_blank" rel="noopener noreferrer"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="code">家书</span><span class="name">样板间</span></a>
                 </div>
-            </section>
+            </details>
 
-            <section class="section" data-accent="104">
-                <div class="section-head">
+            <details class="section" data-accent="104" data-base="true" open>
+                <summary class="section-head">
                     <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.5 2.5-2.8-.7-.7-2.8Z"/></svg></span>
                     <h2>工具</h2>
                     <span class="num">6</span>
                     <span class="note">本地计算，无需联网</span>
-                </div>
+                </summary>
                 <div class="grid">
                     <a class="entry t-128" href="arcs2.html"><span class="code">计算</span><span class="name">放样圆弧计算</span></a>
                     <a class="entry t-128" href="sensor-coverage-planner.html"><span class="code">规划</span><span class="name">人在传感器位置计算</span></a>
@@ -448,7 +462,7 @@
                     <a class="entry t-128" href="zhuji/index.html"><span class="code">管理</span><span class="name">装修流程管理</span></a>
                     <a class="entry t-128" href="tv-wall-elevation.html"><span class="code">计算</span><span class="name">电视尺寸计算</span></a>
                 </div>
-            </section>
+            </details>
         </main>
 
         <footer class="foot">虹桥和著一期 · 毛坯 VR 与资料存档</footer>
@@ -461,6 +475,13 @@
             var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
             var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
 
+            // 记录用户手动展开/折叠的状态，清空搜索后恢复
+            sections.forEach(function (sec) {
+                sec.addEventListener('toggle', function () {
+                    if (!input.value.trim()) sec.dataset.base = sec.open ? 'true' : 'false';
+                });
+            });
+
             function applyFilter() {
                 var q = input.value.trim().toLowerCase();
                 var shown = 0;
@@ -471,8 +492,11 @@
                     if (ok) shown++;
                 });
                 sections.forEach(function (sec) {
-                    var any = Array.prototype.slice.call(sec.querySelectorAll('.entry')).some(function (el) { return !el.hidden; });
+                    var items = Array.prototype.slice.call(sec.querySelectorAll('.entry'));
+                    var any = items.some(function (el) { return !el.hidden; });
                     sec.hidden = !any;
+                    if (q && any) sec.open = true;
+                    if (!q) sec.open = sec.dataset.base === 'true';
                 });
                 count.textContent = q ? '匹配 ' + shown + ' / ' + entries.length : '共 ' + entries.length + ' 个入口';
             }
